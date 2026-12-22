@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Gemini 星夜猫粮桌宠 · Token Neko Companion</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Animated Midnight Starlight Canvas -->
+  <canvas id="starfield-canvas" aria-hidden="true"></canvas>
+  <div class="ambient-nebula nebula-a" aria-hidden="true"></div>
+  <div class="ambient-nebula nebula-b" aria-hidden="true"></div>
+  <div class="orbital-ring ring-outer" aria-hidden="true"></div>
+  <div class="orbital-ring ring-inner" aria-hidden="true"></div>
+
+  <!-- Interactive Pet Playground Stage (Full Viewport) -->
+  <main id="pet-stage" class="pet-stage" aria-label="Gemini 桌宠互动舞台">
+    <!-- Floating Particles Layer (Hearts, Stars, Math Glyphs, Zzz) -->
+    <div id="particles-layer" class="particles-layer" aria-hidden="true"></div>
+
+    <!-- The Cat Pet Entity -->
+    <div id="pet-actor" class="pet-actor state-idle" role="button" tabindex="0" aria-label="撸一撸 Gemini 小猫">
+      <!-- Dynamic Speech / Thought Bubble -->
+      <div id="pet-bubble" class="pet-bubble hidden" role="status" aria-live="polite">
+        <span id="pet-bubble-text"></span>
+      </div>
+
+      <!-- Petting Progress Aura Ring -->
+      <div class="pet-aura" aria-hidden="true"></div>
+
+      <!-- Math Frenzy Orbiting Glyphs (visible when hungry / starving_math) -->
+      <div class="math-orbit" aria-hidden="true">
+        <span class="orbit-glyph g1">∫</span>
+        <span class="orbit-glyph g2">∑</span>
+        <span class="orbit-glyph g3">π</span>
+        <span class="orbit-glyph g4">∞</span>
+        <span class="orbit-glyph g5">∇</span>
+      </div>
+
+      <!-- Die-cut Sticker Image Container with Squash/Stretch Physics -->
+      <div id="pet-sprite-wrap" class="pet-sprite-wrap">
+        <img
+          id="pet-sprite"
+          class="pet-sprite"
+          src="assets/stickers/idle.png"
+          alt="Gemini 星夜小猫桌宠"
+          draggable="false"
+        />
+      </div>
+
+      <!-- Ground Soft Contact Shadow -->
+      <div class="pet-shadow" aria-hidden="true"></div>
+
+      <!-- Mini Floating Tag under pet (visible on hover or minimal mode) -->
+      <div class="pet-mini-tag">
+        <span id="pet-state-dot" class="state-dot"></span>
+        <span id="pet-state-label">乖巧待机</span>
+      </div>
+    </div>
+  </main>
+
+  <!-- ==================== HUD OVERLAYS ==================== -->
+
+  <!-- Top-Left: Pet Vitals & Identity Card -->
+  <section id="hud-vitals" class="hud-card hud-vitals" aria-label="小猫状态面板">
+    <div class="vitals-header">
+      <div class="brand-badge">
+        <svg class="gemini-star-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M12 1.5C13.1 7.6 16.4 10.9 22.5 12C16.4 13.1 13.1 16.4 12 22.5C10.9 16.4 7.6 13.1 1.5 12C7.6 10.9 10.9 7.6 12 1.5Z" fill="url(#gemGrad)"/>
+          <defs>
+            <linearGradient id="gemGrad" x1="2" y1="2" x2="22" y2="22" gradientUnits="userSpaceOnUse">
+              <stop stop-color="#FF6BA9"/>
+              <stop offset="0.5" stop-color="#A896FF"/>
+              <stop offset="1" stop-color="#FFD166"/>
+            </linearGradient>
+          </defs>
+        </svg>
+        <div>
+          <h1 class="pet-title">米妮 · Gemini 桌宠</h1>
+          <p id="pet-subtitle" class="pet-subtitle">滑动撸猫 · 拖曳抱起 · 饿了狂啃 Token</p>
+        </div>
+      </div>
+      <span id="hud-state-pill" class="state-pill pill-idle">乖巧待机</span>
+    </div>
+
+    <div class="meters-grid">
+      <!-- Fullness / Token Cat Food -->
+      <div class="meter-row">
+        <div class="meter-meta">
+          <span class="meter-name">✦ 饱食度（猫粮）</span>
+          <span id="val-fullness" class="meter-val mono">78%</span>
+        </div>
+        <div class="meter-track">
+          <div id="bar-fullness" class="meter-fill fill-gold" style="width: 78%"></div>
+        </div>
+      </div>
+
+      <!-- Mood / Affection -->
+      <div class="meter-row">
+        <div class="meter-meta">
+          <span class="meter-name">♥ 心情（撒娇值）</span>
+          <span id="val-mood" class="meter-val mono">82%</span>
+        </div>
+        <div class="meter-track">
+          <div id="bar-mood" class="meter-fill fill-ruby" style="width: 82%"></div>
+        </div>
+      </div>
+
+      <!-- Energy / Play Stamina -->
+      <div class="meter-row">
+        <div class="meter-meta">
+          <span class="meter-name">♪ 玩耍精力</span>
+          <span id="val-energy" class="meter-val mono">85%</span>
+        </div>
+        <div class="meter-track">
+          <div id="bar-energy" class="meter-fill fill-lavender" style="width: 85%"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="vitals-footer">
+      <div class="pace-selector" title="饥饿消耗与互动节奏">
+        <span class="tiny-label">节奏</span>
+        <button class="pace-btn" data-pace="chill">休闲</button>
+        <button class="pace-btn active" data-pace="normal">标准</button>
+        <button class="pace-btn" data-pace="turbo">演示加速</button>
+      </div>
+      <div class="pet-stats-mini">
+        <span>已撸 <strong id="val-pet-count" class="mono">0</strong> 次</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- Top-Right: Action Toolbar -->
+  <nav id="hud-actions" class="hud-card hud-actions" aria-label="快捷互动工具栏">
+    <button id="btn-pet-quick" class="action-btn accent-ruby" title="马上摸摸头">
+      <span class="btn-emoji">🫶</span>
+      <span class="btn-label">撸猫</span>
+    </button>
+    <button id="btn-feed-quick" class="action-btn accent-gold" title="立刻投喂一道 Token 数学题">
+      <span class="btn-emoji">✦</span>
+      <span class="btn-label">喂 Token</span>
+    </button>
+    <button id="btn-nuzzle-quick" class="action-btn accent-lavender" title="叫它过来蹭蹭撒娇">
+      <span class="btn-emoji">🐾</span>
+      <span class="btn-label">叫来蹭蹭</span>
+    </button>
+    <button id="btn-sound-toggle" class="action-btn icon-only" title="开关可爱音效" aria-pressed="true">
+      <span id="sound-icon">🔊</span>
+    </button>
+    <button id="btn-minimal-toggle" class="action-btn icon-only" title="切换极简陪伴模式（隐藏周边面板）" aria-pressed="false">
+      <span id="minimal-icon">🌙</span>
+    </button>
+    <button id="btn-settings-open" class="action-btn icon-only" title="Token 引擎与 API 设置">
+      <span>⚙</span>
+    </button>
+  </nav>
+
+  <!-- Minimal Mode Floating Restore Bar (Only shown when in minimal mode) -->
+  <div id="minimal-bar" class="minimal-bar hidden">
+    <span class="mini-stat"><span class="dot-gold"></span> 饱食 <strong id="mini-fullness" class="mono">78%</strong></span>
+    <span class="mini-divider">·</span>
+    <span class="mini-stat"><span class="dot-ruby"></span> 心情 <strong id="mini-mood" class="mono">82%</strong></span>
+    <span class="mini-divider">·</span>
+    <span class="mini-stat">已吃 <strong id="mini-tokens" class="mono">0</strong> tok</span>
+    <button id="btn-minimal-feed" class="mini-pill-btn">✦ 投喂</button>
+    <button id="btn-minimal-restore" class="mini-pill-btn primary">展开面板</button>
+  </div>
+
+  <!-- Bottom-Left: Token Cat Food Quota Dashboard -->
+  <section id="hud-quota" class="hud-card hud-quota" aria-label="Token 猫粮消耗额度面板">
+    <div class="card-head-row">
+      <div class="head-title-group">
+        <span class="card-kicker">TOKEN CAT FOOD LEDGER</span>
+        <h2 class="card-title">猫粮额度看板</h2>
+      </div>
+      <button id="btn-mode-badge" class="mode-badge mode-sim" title="点击切换本地模拟 / 真实 API">
+        <span class="mode-dot"></span>
+        <span id="mode-badge-text">本地模拟池</span>
+      </button>
+    </div>
+
+    <!-- Main Token Numbers -->
+    <div class="quota-hero">
+      <div class="quota-primary">
+        <span class="quota-label">本次陪伴已吃掉</span>
+        <div class="quota-number-row">
+          <span id="val-session-tokens" class="quota-big mono">0</span>
+          <span class="quota-unit">tokens</span>
+        </div>
+      </div>
+      <div class="quota-ring-box">
+        <svg class="quota-ring" viewBox="0 0 64 64" aria-hidden="true">
+          <circle class="ring-bg" cx="32" cy="32" r="26" />
+          <circle id="quota-ring-progress" class="ring-fg" cx="32" cy="32" r="26" stroke-dasharray="163.36" stroke-dashoffset="163.36" />
+        </svg>
+        <span id="val-quota-pct" class="ring-pct mono">0%</span>
+      </div>
+    </div>
+
+    <!-- Quota Bar -->
+    <div class="quota-bar-wrap">
+      <div class="quota-bar-labels">
+        <span id="quota-pool-label">本地猫粮余量</span>
+        <span id="val-quota-fraction" class="mono">0 / 100,000</span>
+      </div>
+      <div class="meter-track thick">
+        <div id="bar-quota" class="meter-fill fill-iridescent" style="width: 0%"></div>
+      </div>
+    </div>
+
+    <!-- Breakdown Chips -->
+    <div class="quota-breakdown">
+      <div class="stat-chip">
+        <span class="chip-label">今日累计</span>
+        <strong id="val-daily-tokens" class="chip-num mono">0</strong>
+      </div>
+      <div class="stat-chip">
+        <span class="chip-label">当前吃速</span>
+        <strong id="val-burn-rate" class="chip-num mono">0 /m</strong>
+      </div>
+      <div class="stat-chip">
+        <span class="chip-label">吃掉题数</span>
+        <strong id="val-meals-count" class="chip-num mono">0 题</strong>
+      </div>
+    </div>
+
+    <!-- Hunger->Math Rule Status + Emergency Freeze -->
+    <div class="quota-controls">
+      <div id="burn-rule-hint" class="burn-rule-hint">
+        <span class="rule-dot safe"></span>
+        <span id="burn-rule-text">饱饱开心 · 当前零消耗陪伴中</span>
+      </div>
+      <button id="btn-freeze-eating" class="freeze-btn" title="紧急锁定：禁止小猫继续发数学题消耗 Token" aria-pressed="false">
+        <span id="freeze-icon">🔓</span>
+        <span id="freeze-label">允许进食</span>
+      </button>
+    </div>
+  </section>
+
+  <!-- Bottom-Center: Compact Expression Sticker Dock -->
+  <aside id="hud-dock" class="hud-card hud-dock" aria-label="表情包状态预览条">
+    <div class="dock-list" id="sticker-dock-list">
+      <!-- Populated by JS -->
+    </div>
+  </aside>
+
+  <!-- Bottom-Right: Live Math Scratchpad (Cat's Token Brain) -->
+  <section id="hud-scratchpad" class="hud-card hud-scratchpad" aria-label="小猫数学演算草稿纸">
+    <div class="card-head-row">
+      <div class="head-title-group">
+        <span class="card-kicker">LIVE MATH SCRATCHPAD</span>
+        <h2 class="card-title">小猫的演算草稿纸</h2>
+      </div>
+      <div class="scratch-head-right">
+        <span id="scratch-tier-badge" class="tier-badge tier-0">待机休眠</span>
+        <button id="btn-scratch-collapse" class="tiny-icon-btn" title="折叠/展开草稿纸">▾</button>
+      </div>
+    </div>
+
+    <div id="scratchpad-body" class="scratchpad-body">
+      <div id="scratch-live-box" class="scratch-live-box">
+        <div class="scratch-problem-bar">
+          <span id="scratch-problem-title" class="problem-title">现在肚子饱饱的，不做数学题，专心蹭主人～</span>
+          <span id="scratch-live-tok" class="live-tok mono">+0 tok</span>
+        </div>
+        <pre id="scratch-stream" class="scratch-stream mono">✨ 小提示：
+• 饱食度 ≥ 72% 且心情好 → 完全不烧 Token
+• 饱食度 40% ~ 71% → 有点饿，啃简单算术题（几十 Token）
+• 饱食度 < 40% → 饿疯了！爆算微积分 / 矩阵 / 级数狂吃 Token！
+
+点击右上角「喂 Token」或切换「演示加速」可以立刻看它狂算高数～</pre>
+      </div>
+
+      <!-- Recent Math Meals Log -->
+      <div class="meals-log-wrap">
+        <div class="meals-log-head">
+          <span>最近吃掉的数学猫粮</span>
+          <button id="btn-clear-log" class="text-link-btn">清空记录</button>
+        </div>
+        <ul id="meals-log-list" class="meals-log-list">
+          <li class="meals-empty">还没开始吃数学猫粮呢～</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== SETTINGS MODAL (DUAL-MODE API ENGINE) ==================== -->
+  <div id="settings-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="settings-title">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <span class="card-kicker">DUAL-MODE TOKEN ENGINE</span>
+          <h2 id="settings-title" class="modal-title">Token 猫粮来源与安全阀设置</h2>
+        </div>
+        <button id="btn-settings-close" class="tiny-icon-btn" aria-label="关闭设置">✕</button>
+      </div>
+
+      <div class="modal-body">
+        <!-- Mode Selector Tabs -->
+        <div class="mode-tabs" role="tablist">
+          <button class="mode-tab active" data-mode="sim" role="tab">
+            <strong>本地模拟猫粮池</strong>
+            <span>零花费 · 完整流式数学演算</span>
+          </button>
+          <button class="mode-tab" data-mode="gemini" role="tab">
+            <strong>Google Gemini API</strong>
+            <span>直连真实消耗 · 读取 usageMetadata</span>
+          </button>
+          <button class="mode-tab" data-mode="openai" role="tab">
+            <strong>Ollama / OpenAI 兼容</strong>
+            <span>本地大模型或自定义中转接口</span>
+          </button>
+        </div>
+
+        <!-- Panel: Simulation -->
+        <div id="pane-sim" class="mode-pane">
+          <p class="pane-desc">
+            纯本地运行，不发出任何外部网络请求。用内置分级数学题库模拟从小学算术到多元微积分/特征值的流式 Token 消耗，非常适合日常零成本体验或测试额度曲线。
+          </p>
+          <div class="form-row">
+            <label for="input-sim-pool">本地虚拟猫粮总额度（Tokens）</label>
+            <div class="input-with-btn">
+              <input id="input-sim-pool" type="number" min="1000" max="10000000" step="5000" value="100000" />
+              <button id="btn-refill-sim" type="button" class="secondary-btn">+ 补货 50k</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Panel: Gemini API -->
+        <div id="pane-gemini" class="mode-pane hidden">
+          <p class="pane-desc">
+            直接由浏览器向 Google Gemini REST API 发送数学题，按小猫饥饿度动态调节题目复杂度与推导长度，并实时统计返回的 <code>usageMetadata.totalTokenCount</code>。Key 仅保存在你本机浏览器的 <code>localStorage</code>。
+          </p>
+          <div class="form-row">
+            <label for="input-gemini-key">Gemini API Key</label>
+            <input id="input-gemini-key" type="password" placeholder="AIzaSy..." autocomplete="off" />
+          </div>
+          <div class="form-row two-col">
+            <div>
+              <label for="input-gemini-model">模型名称</label>
+              <input id="input-gemini-model" type="text" value="gemini-2.5-flash" list="gemini-models-list" />
+              <datalist id="gemini-models-list">
+                <option value="gemini-2.5-flash"></option>
+                <option value="gemini-2.5-pro"></option>
+                <option value="gemini-2.0-flash"></option>
+              </datalist>
+            </div>
+            <div>
+              <label for="input-gemini-base">接口 Base URL（可选代理）</label>
+              <input id="input-gemini-base" type="text" value="https://generativelanguage.googleapis.com" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Panel: OpenAI / Ollama -->
+        <div id="pane-openai" class="mode-pane hidden">
+          <p class="pane-desc">
+            适合连接本机 <strong>Ollama</strong>（如 <code>http://localhost:11434/v1</code>）或任何 OpenAI 兼容网关，本地算力 Token 多到用不完就喂给小猫！若本地接口跨域受限，请开启 Ollama 的 <code>OLLAMA_ORIGINS=*</code>。
+          </p>
+          <div class="form-row">
+            <label for="input-openai-base">API Base URL（到 /v1）</label>
+            <input id="input-openai-base" type="text" value="http://localhost:11434/v1" placeholder="http://localhost:11434/v1" />
+          </div>
+          <div class="form-row two-col">
+            <div>
+              <label for="input-openai-model">模型名称</label>
+              <input id="input-openai-model" type="text" value="qwen2.5:7b" placeholder="llama3.2 / qwen2.5:7b / gpt-4o-mini" />
+            </div>
+            <div>
+              <label for="input-openai-key">API Key（本地 Ollama 可留空）</label>
+              <input id="input-openai-key" type="password" placeholder="sk-... 或留空" autocomplete="off" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Shared Safety Guardrails -->
+        <div class="safety-box">
+          <div class="safety-head">🛡 防烧爆安全阀（所有模式生效）</div>
+          <div class="form-row two-col">
+            <div>
+              <label for="input-daily-cap">单日最高 Token 消耗上限</label>
+              <input id="input-daily-cap" type="number" min="500" max="5000000" step="1000" value="30000" />
+            </div>
+            <div>
+              <label for="input-auto-eat">饿了自动啃题开关</label>
+              <select id="input-auto-eat">
+                <option value="on">开启（饿了自动按复杂度烧 Token）</option>
+                <option value="off">关闭（仅手动点击「喂 Token」触发）</option>
+              </select>
+            </div>
+          </div>
+          <div id="test-conn-result" class="test-result hidden"></div>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button id="btn-reset-today" type="button" class="danger-ghost-btn">重置今日计数</button>
+        <div class="footer-right">
+          <button id="btn-test-conn" type="button" class="secondary-btn">测试连通性</button>
+          <button id="btn-save-settings" type="button" class="primary-btn">保存并应用</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Scripts (Classic order for zero-build file:// & localhost compatibility) -->
+  <script src="js/sound.js"></script>
+  <script src="js/mathBank.js"></script>
+  <script src="js/tokenEngine.js"></script>
+  <script src="js/petEngine.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
