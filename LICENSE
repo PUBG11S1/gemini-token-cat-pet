@@ -1,4 +1,4 @@
-MIT License (Applies to Source Code Only)
+MIT License
 
 Copyright (c) 2026 Paper朱 (PUBG11S1)
 
@@ -19,12 +19,3 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
-
----
-
-ASSET LICENSE EXCEPTION (Non-Commercial Only):
-All character illustrations, chibi sticker images, and preview banners under
-`desktop/Assets/Stickers/`, `web/assets/stickers/`, and `docs/` are NOT covered
-by the MIT License above. They are original visual assets for Paper朱 (PUBG11S1)
-provided solely for personal, non-commercial use with this desktop pet. Commercial
-use or standalone redistribution of these artwork files is prohibited.
